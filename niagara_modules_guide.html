@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Niagara UE5 — Module Guide</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f8f8f6;color:#1a1a1a;font-size:14px;line-height:1.6}
+.app{max-width:820px;margin:0 auto;padding:24px 16px 60px}
+h1{font-size:20px;font-weight:600;margin-bottom:4px}
+.subtitle{font-size:13px;color:#888;margin-bottom:20px}
+
+.tab-bar{display:flex;gap:6px;margin-bottom:16px;border-bottom:1px solid #e5e5e3;padding-bottom:10px}
+.tab{font-size:13px;padding:5px 12px;border-radius:6px;border:1px solid transparent;cursor:pointer;background:transparent;color:#666}
+.tab.active{border-color:#ddd;background:#fff;color:#1a1a1a;font-weight:500}
+.panel{display:none}.panel.active{display:block}
+
+/* Timeline */
+.timeline{display:flex;flex-direction:column;gap:0}
+.stage-row{display:flex;align-items:stretch;gap:0;min-height:54px}
+.stage-tick{width:130px;flex-shrink:0;display:flex;align-items:flex-start;justify-content:flex-end;padding-right:14px;padding-top:16px}
+.stage-name{font-size:11px;font-weight:600;text-align:right;line-height:1.3;letter-spacing:.02em}
+.stage-line{display:flex;flex-direction:column;align-items:center;width:22px;flex-shrink:0}
+.dot{width:11px;height:11px;border-radius:50%;flex-shrink:0;z-index:1;margin-top:16px}
+.vline{width:1.5px;flex:1;min-height:8px;opacity:.3}
+.stage-content{flex:1;padding:10px 0 10px 14px}
+.freq-badge{display:inline-block;font-size:10px;padding:2px 7px;border-radius:10px;font-weight:600;margin-bottom:5px}
+.stage-desc{font-size:12px;color:#666;margin-bottom:7px;line-height:1.4}
+.modules-wrap{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:4px}
+.mod{font-size:11px;padding:3px 9px;border-radius:12px;cursor:pointer;transition:opacity .12s;line-height:1.5;user-select:none}
+.mod:hover{opacity:.7}
+.expand-box{margin-top:8px;padding:9px 11px;border-radius:8px;background:#f0f0ee;font-size:12px;color:#444;line-height:1.6;display:none}
+.expand-box.open{display:block}
+.expand-title{font-size:12px;font-weight:600;color:#1a1a1a;margin-bottom:3px}
+
+/* Rules */
+.rule-section{margin-bottom:12px;padding:12px 14px;border:1px solid #e5e5e3;border-radius:10px;background:#fff}
+.rule-title{font-size:13px;font-weight:600;color:#1a1a1a;margin-bottom:10px}
+.rule-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.rule-card{padding:8px 10px;border-radius:7px;border:1px solid #e5e5e3;background:#f8f8f6}
+.rule-q{font-size:11px;color:#888;margin-bottom:2px;font-weight:500}
+.rule-a{font-size:12px;color:#1a1a1a}
+.hint-row{display:flex;align-items:flex-start;gap:8px;font-size:12px;padding:5px 0;border-bottom:1px solid #f0f0ee}
+.hint-row:last-child{border-bottom:none}
+.hint-stage{font-weight:600;min-width:100px;flex-shrink:0;font-size:11px;padding-top:1px}
+.error-row{display:flex;align-items:flex-start;gap:8px;font-size:12px;padding:5px 0;border-bottom:1px solid #f0f0ee;color:#555}
+.error-row:last-child{border-bottom:none}
+.error-tag{color:#c0392b;font-weight:500;min-width:0;flex-shrink:0}
+
+/* Quiz */
+.quiz-q{font-size:14px;font-weight:500;color:#1a1a1a;margin-bottom:10px}
+.quiz-opts{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:10px}
+.quiz-opt{font-size:12px;padding:6px 13px;border-radius:7px;border:1px solid #ddd;background:#fff;color:#555;cursor:pointer;transition:all .12s}
+.quiz-opt:hover:not([disabled]){background:#f0f0ee;border-color:#bbb}
+.quiz-opt.correct{background:#e8f5e9;color:#2e7d32;border-color:#a5d6a7;font-weight:500}
+.quiz-opt.wrong{background:#fdecea;color:#c62828;border-color:#ef9a9a}
+.quiz-feedback{font-size:12px;color:#555;min-height:18px;line-height:1.6;padding:8px 10px;border-radius:7px;background:#f8f8f6;display:none}
+.quiz-feedback.show{display:block}
+.quiz-next{font-size:12px;padding:5px 14px;margin-top:10px;border-radius:7px;border:1px solid #ddd;background:#fff;color:#555;cursor:pointer;display:none}
+.quiz-next:hover{background:#f0f0ee}
+.quiz-progress{font-size:11px;color:#aaa;margin-bottom:8px}
+.quiz-score{font-size:13px;color:#2e7d32;font-weight:500;margin-top:10px;display:none}
+</style>
+</head>
+<body>
+<div class="app">
+  <h1>Niagara UE5 — Module Stage Guide</h1>
+  <p class="subtitle">Tổ chức kiến thức modules theo execution stage · Bấm module để xem giải thích</p>
+
+  <div class="tab-bar">
+    <button class="tab active" onclick="switchTab('timeline',this)">Execution timeline</button>
+    <button class="tab" onclick="switchTab('rules',this)">Quy tắc nhận biết</button>
+    <button class="tab" onclick="switchTab('quiz',this)">Luyện tập</button>
+  </div>
+
+  <div id="tab-timeline" class="panel active">
+    <div class="timeline" id="timeline"></div>
+  </div>
+
+  <div id="tab-rules" class="panel">
+    <div class="rule-section">
+      <div class="rule-title">4 câu hỏi để xác định stage đúng</div>
+      <div class="rule-grid">
+        <div class="rule-card"><div class="rule-q">Chạy 1 lần hay mỗi frame?</div><div class="rule-a">1 lần khi sinh → <b>Spawn</b><br>Mỗi frame → <b>Update</b></div></div>
+        <div class="rule-card"><div class="rule-q">Áp dụng cho ai?</div><div class="rule-a">Từng particle → <b>Particle *</b><br>Cả emitter → <b>Emitter *</b></div></div>
+        <div class="rule-card"><div class="rule-q">Giá trị thay đổi theo thời gian?</div><div class="rule-a">Không đổi → <b>Spawn</b><br>Thay đổi liên tục → <b>Update</b></div></div>
+        <div class="rule-card"><div class="rule-q">Dùng Normalized Age?</div><div class="rule-a">Có → luôn ở <b>Particle Update</b></div></div>
+      </div>
+    </div>
+    <div class="rule-section">
+      <div class="rule-title">Dấu hiệu nhận biết trong tên module</div>
+      <div class="hint-row"><span class="hint-stage" style="color:#1D9E75">Particle Spawn</span><span style="color:#555">Tên có "Initialize", "Set", "Location" (Sphere/Box...), "Add Velocity" — đặt giá trị 1 lần khi sinh</span></div>
+      <div class="hint-row"><span class="hint-stage" style="color:#D4537E">Particle Update</span><span style="color:#555">Tên có "Force", "over Age", "Drag", "Curl", "Collision", "Kill", "Rate" — tác động mỗi frame</span></div>
+      <div class="hint-row"><span class="hint-stage" style="color:#EF9F27">Emitter Update</span><span style="color:#555">Tên có "Spawn Rate", "Spawn Burst", "Spawn Per Unit" — bao nhiêu particle sinh mỗi frame</span></div>
+      <div class="hint-row"><span class="hint-stage" style="color:#534AB7">Emitter Spawn</span><span style="color:#555">"Emitter State" duy nhất — cấu hình lifecycle emitter, chạy 1 lần</span></div>
+      <div class="hint-row"><span class="hint-stage" style="color:#378ADD">Render</span><span style="color:#555">Tên có "Renderer" — luôn cuối stack, không bao giờ trong Spawn/Update</span></div>
+      <div class="hint-row"><span class="hint-stage" style="color:#D85A30">Particle Death</span><span style="color:#555">"Generate Death Event" — chỉ 1 lần khi particle chết</span></div>
+    </div>
+    <div class="rule-section">
+      <div class="rule-title">Lỗi hay gặp khi đặt sai stage</div>
+      <div class="error-row"><span class="error-tag">Gravity ở Particle Spawn</span><span>→ particle bị kéo 1 lần lúc sinh rồi bay thẳng, không rơi tiếp</span></div>
+      <div class="error-row"><span class="error-tag">Spawn Rate ở Particle Update</span><span>→ không có tác dụng, phải ở Emitter Update</span></div>
+      <div class="error-row"><span class="error-tag">Initialize Particle ở Update</span><span>→ reset giá trị mỗi frame, particle không thay đổi theo thời gian</span></div>
+      <div class="error-row"><span class="error-tag">Solve Forces ở Particle Spawn</span><span>→ particle không di chuyển, solver phải chạy SAU forces mỗi frame</span></div>
+      <div class="error-row"><span class="error-tag">Location module ở Update</span><span>→ particle bị teleport về shape origin mỗi frame</span></div>
+    </div>
+  </div>
+
+  <div id="tab-quiz" class="panel">
+    <div id="quiz"></div>
+  </div>
+</div>
+
+<script>
+const STAGES=[{id:'sys-spawn',label:'System Spawn',color:'#888780',bg:'#F1EFE8',textColor:'#444441',freq:'1× khi system start',freqBg:'#D3D1C7',freqText:'#5F5E5A',desc:'Chạy 1 lần khi Niagara System được kích hoạt',modules:[{name:'System Life Cycle',note:'Cấu hình vòng đời toàn system'}]},{id:'sys-update',label:'System Update',color:'#888780',bg:'#F1EFE8',textColor:'#444441',freq:'mỗi frame',freqBg:'#D3D1C7',freqText:'#5F5E5A',desc:'Chạy mỗi frame cho toàn system',modules:[{name:'System Life Cycle (update)',note:'Kiểm tra điều kiện kết thúc system'}]},{id:'emitter-spawn',label:'Emitter Spawn',color:'#534AB7',bg:'#EEEDFE',textColor:'#3C3489',freq:'1× khi emitter bắt đầu',freqBg:'#CECBF6',freqText:'#3C3489',desc:'Chạy 1 lần khi emitter khởi động. Nơi đặt cấu hình emitter',modules:[{name:'Emitter State',note:'BẮT BUỘC — cấu hình loop, lifetime, warmup. Luôn ở đây'},{name:'Spawn from GPU Events',note:'Khai báo nhận event từ emitter khác'},{name:'Spawn from Parent Emitter',note:'Khai báo nhận từ emitter cha'}]},{id:'emitter-update',label:'Emitter Update',color:'#EF9F27',bg:'#FAEEDA',textColor:'#633806',freq:'mỗi frame',freqBg:'#FAC775',freqText:'#633806',desc:'Chạy mỗi frame — quyết định bao nhiêu particle sinh ra trong frame này',modules:[{name:'Spawn Rate',note:'Sinh X particle/giây liên tục — phổ biến nhất'},{name:'Spawn Burst Instantaneous',note:'Sinh đột ngột N particle tại thời điểm T'},{name:'Spawn Per Unit',note:'Sinh theo khoảng cách emitter di chuyển'},{name:'Beam Emitter Setup',note:'Cấu hình beam source/target'},{name:'Generate GPU Event',note:'Phát GPU event sang emitter khác'}]},{id:'particle-spawn',label:'Particle Spawn',color:'#1D9E75',bg:'#E1F5EE',textColor:'#085041',freq:'1× khi particle sinh',freqBg:'#9FE1CB',freqText:'#085041',desc:'Chạy 1 lần cho mỗi particle khi vừa được tạo. Đặt giá trị khởi đầu',modules:[{name:'Initialize Particle',note:'BẮT BUỘC, ĐỨNG ĐẦU — set lifetime, mass, size, color ban đầu. Thiếu = system crash'},{name:'Sphere Location',note:'Vị trí spawn trong hình cầu'},{name:'Box Location',note:'Vị trí spawn trong hộp chữ nhật'},{name:'Cylinder / Torus / Circle Location',note:'Các shape spawn khác'},{name:'Skeletal Mesh Location',note:'Spawn từ bone/surface nhân vật'},{name:'Static Mesh Surface Location',note:'Spawn từ bề mặt mesh tĩnh'},{name:'Spline Location',note:'Spawn dọc theo spline'},{name:'Add Velocity',note:'Velocity ban đầu — chỉ set 1 lần khi sinh'},{name:'Add Velocity in Cone',note:'Velocity hướng nón, có góc mở tuỳ chỉnh'},{name:'Set (Color/Size/Mass)',note:'Gán giá trị cố định ban đầu'},{name:'Random Range Vector',note:'Vector ngẫu nhiên khi sinh'}]},{id:'particle-update',label:'Particle Update',color:'#D4537E',bg:'#FBEAF0',textColor:'#72243E',freq:'mỗi frame × mỗi particle',freqBg:'#F4C0D1',freqText:'#72243E',desc:'Chạy mỗi frame cho từng particle — tác động liên tục theo thời gian',modules:[{name:'Gravity Force',note:'Kéo xuống liên tục mỗi frame'},{name:'Drag',note:'Cản velocity mỗi frame, particle dần dừng lại'},{name:'Curl Noise Force',note:'Nhiễu loạn hữu cơ, tạo chuyển động tự nhiên'},{name:'Wind Force / Linear Force',note:'Lực đều theo hướng cố định'},{name:'Vortex Force',note:'Lực xoáy quanh trục'},{name:'Point Attraction Force',note:'Hút/đẩy về một điểm'},{name:'Solve Forces and Velocity',note:'BẮT BUỘC, ĐỨNG CUỐI — tích phân vật lý. Thiếu = không di chuyển'},{name:'Color over Normalized Age',note:'Màu thay đổi theo tuổi particle (0→1)'},{name:'Scale Sprite Size by Float',note:'Size thay đổi theo tuổi'},{name:'Scale Color by Float',note:'Fade alpha theo tuổi'},{name:'Rotation Rate',note:'Xoay liên tục mỗi frame'},{name:'Collision (Scene Query)',note:'Va chạm CPU, chính xác, cần trace channel'},{name:'Collision (GPU)',note:'Va chạm GPU dùng depth buffer, nhanh hơn'},{name:'Kill Particles in Volume',note:'Kill mỗi frame nếu particle trong vùng'},{name:'Kill Particles Outside Volume',note:'Kill nếu ra ngoài vùng'},{name:'Depth Fade',note:'Mờ dần gần geometry, tránh cắt cứng'},{name:'Camera Offset',note:'Dịch vị trí theo camera mỗi frame'},{name:'Generate Location Event',note:'Phát event vị trí particle hiện tại'}]},{id:'particle-death',label:'Particle Death',color:'#D85A30',bg:'#FAECE7',textColor:'#712B13',freq:'1× khi particle chết',freqBg:'#F5C4B3',freqText:'#712B13',desc:'Chạy 1 lần khi particle bị kill hoặc hết lifetime',modules:[{name:'Generate Death Event',note:'Phát event để emitter khác spawn tại điểm chết'}]},{id:'render',label:'Render',color:'#378ADD',bg:'#E6F1FB',textColor:'#0C447C',freq:'mỗi frame (GPU)',freqBg:'#B5D4F4',freqText:'#0C447C',desc:'Không phải module script — là renderer config. Luôn ở cuối emitter stack',modules:[{name:'Sprite Renderer',note:'Billboard 2D quay mặt camera — nhẹ nhất'},{name:'Mesh Renderer',note:'Static mesh 3D, có depth thực'},{name:'Ribbon Renderer',note:'Dải nối các particle liên tục'},{name:'Beam Renderer',note:'Beam từ source đến target, tự tessellate'},{name:'Light Renderer',note:'Dynamic light từ mỗi particle — dùng hạn chế'}]}];
+
+const QUIZ=[{q:'Module Gravity Force nên đặt ở stage nào?',opts:['Particle Spawn','Particle Update','Emitter Update','Emitter Spawn'],correct:1,explain:'Gravity tác động liên tục mỗi frame → Particle Update. Nếu đặt ở Spawn, particle chỉ bị kéo 1 lần lúc sinh rồi bay thẳng.'},{q:'Bạn muốn set kích thước ban đầu khác nhau cho mỗi particle. Đặt ở đâu?',opts:['Particle Update','Emitter Update','Particle Spawn','System Spawn'],correct:2,explain:'Giá trị ban đầu 1 lần khi sinh → Particle Spawn. Dùng Initialize Particle hoặc Set Sprite Size.'},{q:'Spawn Rate (tốc độ sinh particle/giây) nên ở stage nào?',opts:['Particle Update','Particle Spawn','Emitter Update','Emitter Spawn'],correct:2,explain:'Spawn Rate điều khiển bao nhiêu particle sinh mỗi frame → Emitter Update.'},{q:'Color over Normalized Age nên ở đâu?',opts:['Particle Spawn','Emitter Update','Particle Death','Particle Update'],correct:3,explain:'Màu thay đổi theo Normalized Age mỗi frame → Particle Update. Nếu đặt ở Spawn, màu chỉ tính 1 lần.'},{q:'Solve Forces and Velocity phải đứng ở vị trí nào trong Particle Update?',opts:['Đầu stack','Cuối stack','Giữa stack','Bất kỳ đâu'],correct:1,explain:'Solve Forces PHẢI đứng CUỐI để tích phân toàn bộ forces đã cộng vào từ các module trước đó.'},{q:'Initialize Particle phải đặt ở đâu và vị trí nào?',opts:['Particle Update, đầu stack','Particle Spawn, đầu stack','Emitter Spawn, đầu stack','Particle Spawn, bất kỳ đâu'],correct:1,explain:'Initialize Particle PHẢI ở Particle Spawn và ĐỨNG ĐẦU stack — nó set attributes ban đầu mà các module sau cần đọc.'},{q:'Generate Death Event nên ở stage nào?',opts:['Particle Update','Particle Spawn','Emitter Update','Particle Death'],correct:3,explain:'Death Event chỉ chạy khi particle chết → Particle Death. Nếu đặt ở Update nó phát event liên tục mỗi frame.'},{q:'Module Sphere Location nên đặt ở đâu?',opts:['Particle Update','Emitter Update','Particle Spawn','System Update'],correct:2,explain:'Location module đặt vị trí ban đầu khi particle sinh → Particle Spawn. Ở Update sẽ teleport particle về Sphere mỗi frame.'},{q:'Emitter State nên ở stage nào?',opts:['Emitter Update','Emitter Spawn','Particle Spawn','System Spawn'],correct:1,explain:'Emitter State cấu hình lifecycle emitter (loop, duration) → Emitter Spawn. Chỉ cần chạy 1 lần khi emitter khởi động.'},{q:'Collision (Scene Query) nên ở đâu?',opts:['Particle Spawn','Emitter Update','Particle Update','Render'],correct:2,explain:'Collision kiểm tra va chạm mỗi frame → Particle Update. Cần chạy sau Solve Forces để vị trí đã được cập nhật.'}];
+
+let openMod=null,quizIdx=0,quizAnswered=false,score=0;
+
+function renderTimeline(){
+  const el=document.getElementById('timeline');
+  el.innerHTML='';
+  STAGES.forEach((stage,si)=>{
+    const isLast=si===STAGES.length-1;
+    const row=document.createElement('div');
+    row.className='stage-row';
+    row.innerHTML=`<div class="stage-tick"><span class="stage-name" style="color:${stage.color}">${stage.label}</span></div><div class="stage-line"><div class="dot" style="background:${stage.color}"></div>${!isLast?`<div class="vline" style="background:${stage.color}"></div>`:''}</div><div class="stage-content"><span class="freq-badge" style="background:${stage.freqBg};color:${stage.freqText}">${stage.freq}</span><div class="stage-desc">${stage.desc}</div><div class="modules-wrap">${stage.modules.map((m,mi)=>`<span class="mod" style="background:${stage.bg};color:${stage.textColor}" onclick="showMod('${stage.id}',${mi})">${m.name}</span>`).join('')}</div><div class="expand-box" id="exp-${stage.id}"></div></div>`;
+    el.appendChild(row);
+  });
+}
+
+function showMod(stageId,idx){
+  const stage=STAGES.find(s=>s.id===stageId);
+  const mod=stage.modules[idx];
+  const key=stageId+'-'+idx;
+  const box=document.getElementById('exp-'+stageId);
+  if(openMod===key){box.classList.remove('open');openMod=null;return;}
+  openMod=key;
+  box.innerHTML=`<div class="expand-title">${mod.name}</div><div>${mod.note}</div>`;
+  box.classList.add('open');
+}
+
+function renderQuiz(){
+  const q=QUIZ[quizIdx];
+  quizAnswered=false;
+  document.getElementById('quiz').innerHTML=`<div class="quiz-progress">Câu ${quizIdx+1} / ${QUIZ.length} · Điểm: ${score}</div><div class="quiz-q">${q.q}</div><div class="quiz-opts">${q.opts.map((o,i)=>`<button class="quiz-opt" onclick="answerQuiz(${i})">${o}</button>`).join('')}</div><div class="quiz-feedback" id="qfb">${q.explain}</div><button class="quiz-next" id="qnext" onclick="nextQuiz()">${quizIdx===QUIZ.length-1?'Làm lại từ đầu':'Câu tiếp theo →'}</button>`;
+}
+
+function answerQuiz(i){
+  if(quizAnswered)return;
+  quizAnswered=true;
+  const q=QUIZ[quizIdx];
+  const opts=document.querySelectorAll('.quiz-opt');
+  if(i===q.correct)score++;
+  opts[i].classList.add(i===q.correct?'correct':'wrong');
+  opts[q.correct].classList.add('correct');
+  opts.forEach(o=>o.disabled=true);
+  document.getElementById('qfb').classList.add('show');
+  document.getElementById('qnext').style.display='inline-block';
+}
+
+function nextQuiz(){
+  if(quizIdx===QUIZ.length-1){quizIdx=0;score=0;}
+  else quizIdx++;
+  renderQuiz();
+}
+
+function switchTab(id,btn){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('tab-'+id).classList.add('active');
+  if(id==='quiz')renderQuiz();
+}
+
+renderTimeline();
+</script>
+</body>
+</html>
